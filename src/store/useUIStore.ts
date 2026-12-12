@@ -328,6 +328,9 @@ export const isLastOpenPanel = (state: UIState, side: 'left' | 'right') =>
 
 export const toggleSidePanel = (side: 'left' | 'right') =>
   useUIStore.getState().setUI((state) => {
+    if (state.sidePanelModes[side] === 'drawer') {
+      return { sidePanelDrawer: state.sidePanelDrawer === side ? null : side };
+    }
     if (isLastOpenPanel(state, side)) return {};
     const visibility = side === 'left' ? 'leftPanel' : 'rightPanel';
     const width = side === 'left' ? 'leftPanelWidth' : 'rightPanelWidth';
@@ -335,8 +338,12 @@ export const toggleSidePanel = (side: 'left' | 'right') =>
     return {
       uiVisibility: { ...state.uiVisibility, [visibility]: isOpening },
       [width]: isOpening ? getReopenedPanelWidth(state[width]) : state[width],
+      sidePanelDrawer: isOpening ? null : state.sidePanelDrawer,
     };
   });
+
+export type SidePanelSide = 'left' | 'right';
+export type SidePanelMode = 'inline' | 'drawer';
 
 export const toggleBottomPanel = () =>
   useUIStore
@@ -461,6 +468,8 @@ export interface UIState {
   isInstantTransition: boolean;
   isLayoutReady: boolean;
   uiVisibility: UiVisibility;
+  sidePanelModes: Record<SidePanelSide, SidePanelMode>;
+  sidePanelDrawer: SidePanelSide | null;
   isLibraryExportPanelVisible: boolean;
   isSettingsOpen: boolean;
   settingsCategory: string | null;
@@ -550,6 +559,8 @@ export const useUIStore = create<UIState>((set, get) => ({
   isInstantTransition: false,
   isLayoutReady: false,
   uiVisibility: { filmstrip: true, leftPanel: true, rightPanel: true, quickFilter: false },
+  sidePanelModes: { left: 'inline', right: 'inline' },
+  sidePanelDrawer: null,
   isLibraryExportPanelVisible: false,
   isSettingsOpen: false,
   settingsCategory: null,

@@ -72,6 +72,7 @@ import {
   isPortraitLayout,
   MAX_PANEL_WIDTH,
   MAX_TIMELINE_SHARE,
+  type SidePanelMode,
   defaultTimelineHeight,
   getReopenedPanelWidth,
   usableActivePanel,
@@ -266,6 +267,7 @@ function App() {
     activePanel,
     activeLayoutDragItem,
     isSettingsOpen,
+    sidePanelDrawer,
     setUI,
     setPanel,
     setLayoutDragItem,
@@ -285,6 +287,7 @@ function App() {
       activePanel: usableActivePanel(state),
       activeLayoutDragItem: state.activeLayoutDragItem,
       isSettingsOpen: state.isSettingsOpen,
+      sidePanelDrawer: state.sidePanelDrawer,
       setUI: state.setUI,
       setPanel: state.setPanel,
       setLayoutDragItem: state.setLayoutDragItem,
@@ -393,6 +396,21 @@ function App() {
 
   const useCompactPanels = layoutMode === 'compact';
   const useWidePanels = layoutMode === 'wide';
+  const leftPanelMode: SidePanelMode =
+    layoutMode !== 'full' || (viewportSize.width > 0 && viewportSize.width < 1200) ? 'drawer' : 'inline';
+  const rightPanelMode: SidePanelMode = useCompactPanels ? 'drawer' : 'inline';
+
+  useEffect(() => {
+    setUI((state) =>
+      state.sidePanelModes.left === leftPanelMode && state.sidePanelModes.right === rightPanelMode
+        ? {}
+        : { sidePanelModes: { left: leftPanelMode, right: rightPanelMode }, sidePanelDrawer: null },
+    );
+  }, [leftPanelMode, rightPanelMode, setUI]);
+
+  useEffect(() => {
+    setUI({ sidePanelDrawer: null });
+  }, [activeView, setUI]);
   const portraitLayout = useUIStore(isPortraitLayout);
   const videoKind = useVideoKind();
   const compactEditorPanelMinHeight = 220;
@@ -977,7 +995,13 @@ function App() {
   const hasRoots = rootPaths && rootPaths.length > 0;
   const hasMainContent = hasRoots || (activeView === 'editor' && !!selectedImage);
 
-  const shouldHideFolderTree = useCompactPanels || useWidePanels;
+  const shouldHideFolderTree = leftPanelMode === 'drawer';
+  const drawerSide = sidePanelDrawer && hasMainContent && !isFullScreen ? sidePanelDrawer : null;
+  const drawerWidth = Math.min(
+    drawerSide === 'right' ? rightPanelWidth : leftPanelWidth,
+    Math.max(240, viewportSize.width - 64),
+  );
+  const closeSidePanelDrawer = () => setUI({ sidePanelDrawer: null });
   const isWgpuActive =
     activeView === 'editor' && appSettings?.useWgpuRenderer !== false && !!selectedImage && wgpuPhase === 'live';
   const useMacWindowShell = osPlatform === 'macos' && !appSettings?.decorations && !isWindowFullScreen && !isFullScreen;
@@ -1113,6 +1137,7 @@ function App() {
     activeView === 'editor' &&
     !!selectedImage &&
     (uiVisibility.rightPanel || (hasLeftPanels && uiVisibility.leftPanel)) &&
+    rightPanelMode === 'inline' &&
     !useCompactPanels &&
     !isFullScreen &&
     hasMainContent;
@@ -1193,7 +1218,7 @@ function App() {
             collisionDetection={layoutCollisionDetection}
             measuring={DND_MEASURING}
           >
-            <div className="flex flex-row grow h-full min-h-0">
+            <div className="relative flex flex-row grow h-full min-h-0">
               {hasLeftPanels && !panelsBesideViewer && leftPanels(false)}
               <div className="relative flex-1 flex flex-col min-w-0">
                 {selectedImage && externalEditSession && (
@@ -1293,7 +1318,32 @@ function App() {
                   </div>
                 )}
               </div>
-              {!useCompactPanels && hasMainContent && !panelsBesideViewer && rightPanels(false)}
+              {rightPanelMode === 'inline' && hasMainContent && !panelsBesideViewer && rightPanels(false)}
+              {drawerSide && (
+                <div
+                  className={clsx(
+                    'absolute inset-0 z-40 flex',
+                    drawerSide === 'left' ? 'justify-start' : 'justify-end',
+                  )}
+                  data-side-panel-drawer={drawerSide}
+                >
+                  <div className="absolute inset-0 bg-black/40" onClick={closeSidePanelDrawer} />
+                  <div className="relative h-full shadow-2xl" style={{ width: drawerWidth }}>
+                    <SidePanelArea
+                      side={drawerSide}
+                      width={drawerWidth}
+                      topRegion={drawerSide === 'left' ? 'leftTop' : 'rightTop'}
+                      bottomRegion={drawerSide === 'left' ? 'leftBottom' : 'rightBottom'}
+                      renderPanel={renderAppPanel}
+                      onWidthChange={() => {}}
+                      onWidthReset={() => {}}
+                      isResizing={isResizing}
+                      showAdditionalTabs={drawerSide === 'right'}
+                      fill
+                    />
+                  </div>
+                </div>
+              )}
             </div>
             <DragOverlay dropAnimation={null}>
               {activeLayoutDragItem && ActiveOverlayIcon ? (

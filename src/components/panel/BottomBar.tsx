@@ -80,8 +80,8 @@ const PRIORITY = {
   flags: 6,
   clipboard: 7,
   rating: 8,
-  panels: 9,
-  filmstrip: 10,
+  panels: 100,
+  filmstrip: 99,
 };
 
 const COLLAPSED_TIMELINE_HEIGHT = 56;
@@ -298,10 +298,12 @@ export default function BottomBar({
   const { t } = useTranslation();
   const { handleToggleFlag, handleSetFlag } = useLibraryActions();
 
-  const { isInstantTransition, uiVisibility } = useUIStore(
+  const { isInstantTransition, uiVisibility, sidePanelModes, sidePanelDrawer } = useUIStore(
     useShallow((state) => ({
       isInstantTransition: state.isInstantTransition,
       uiVisibility: state.uiVisibility,
+      sidePanelModes: state.sidePanelModes,
+      sidePanelDrawer: state.sidePanelDrawer,
     })),
   );
 
@@ -309,34 +311,26 @@ export default function BottomBar({
   const isProjectSession = useVideoKind() === 'project';
   const hasVideoTimeline = isProjectSession && showFilmstrip;
   const hasBottomFilmstrip = hasVideoTimeline || (showFilmstrip && !(layoutMode === 'full' && isDocked));
-  const isLeftOpen = uiVisibility.leftPanel;
-  const isRightOpen = uiVisibility.rightPanel;
+  const isLeftOpen = sidePanelModes.left === 'drawer' ? sidePanelDrawer === 'left' : uiVisibility.leftPanel;
+  const isRightOpen = sidePanelModes.right === 'drawer' ? sidePanelDrawer === 'right' : uiVisibility.rightPanel;
   const isBottomOpen = uiVisibility.filmstrip;
   const panelToggles: Array<PanelToggleButtonProps & { side: 'left' | 'right' }> = [
-    ...(layoutMode === 'full'
-      ? [
-          {
-            side: 'left' as const,
-            onClick: () => toggleSidePanel('left'),
-            Icon: PanelLeft,
-            shortcut: 'toggle_left_panel' as const,
-            tooltip: isLeftOpen ? t('ui.bottomBar.tooltips.collapseLeft') : t('ui.bottomBar.tooltips.expandLeft'),
-          },
-        ]
-      : []),
-    ...(layoutMode === 'full' || layoutMode === 'wide'
-      ? [
-          {
-            side: 'right' as const,
-            onClick: () => toggleSidePanel('right'),
-            Icon: PanelRight,
-            shortcut: 'toggle_right_panel' as const,
-            tooltip: isRightOpen ? t('ui.bottomBar.tooltips.collapseRight') : t('ui.bottomBar.tooltips.expandRight'),
-          },
-        ]
-      : []),
+    {
+      side: 'left' as const,
+      onClick: () => toggleSidePanel('left'),
+      Icon: PanelLeft,
+      shortcut: 'toggle_left_panel' as const,
+      tooltip: isLeftOpen ? t('ui.bottomBar.tooltips.collapseLeft') : t('ui.bottomBar.tooltips.expandLeft'),
+    },
+    {
+      side: 'right' as const,
+      onClick: () => toggleSidePanel('right'),
+      Icon: PanelRight,
+      shortcut: 'toggle_right_panel' as const,
+      tooltip: isRightOpen ? t('ui.bottomBar.tooltips.collapseRight') : t('ui.bottomBar.tooltips.expandRight'),
+    },
   ];
-  const showFilmstripTab = layoutMode !== 'compact' && hasBottomFilmstrip;
+  const showFilmstripTab = hasBottomFilmstrip;
   const numSelected = multiSelectedPaths.length;
   const total = totalImages ?? 0;
   const showSelectionCounter = numSelected > 1;
