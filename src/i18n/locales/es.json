@@ -1270,7 +1270,9 @@
       "noAlbum": "Sin álbum",
       "sourceAlbum": "Álbum desde el que se abrió la imagen",
       "withOriginal": "Subir también el original",
-      "withOriginalDesc": "Para imágenes de una carpeta local: el original se sube con sus ediciones y la exportación se apila encima. Las imágenes de Immich siempre se apilan sobre su original."
+      "withOriginalDesc": "Para imágenes de una carpeta local: el original se sube con sus ediciones y la exportación se apila encima. Las imágenes de Immich siempre se apilan sobre su original.",
+      "replaceOriginal": "Sustituir el original en álbumes y favoritos",
+      "replaceOriginalDesc": "La exportación sustituye al original en sus álbumes y hereda sus favoritos. El original permanece en Immich y apilado con la exportación."
     },
     "section": {
       "albums": "Álbumes",

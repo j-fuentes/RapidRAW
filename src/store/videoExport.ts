@@ -80,7 +80,7 @@ interface VideoExportError {
   kept: string | null;
 }
 
-const immichExportFolder = (options: VideoOutputOptions) => prepareImmichExport(options.immichAlbum, false);
+const immichExportFolder = (options: VideoOutputOptions) => prepareImmichExport(options.immichAlbum, false, false);
 
 const fileNameStem = (name: string) =>
   name.replace(/[<>:"/\\|?*\p{Cc}]/gu, '_').replace(/^[\s.]+|[\s.]+$/g, '') || i18n.t('video.project.untitled');

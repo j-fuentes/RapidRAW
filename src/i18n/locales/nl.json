@@ -1219,7 +1219,9 @@
       "noAlbum": "Geen album",
       "sourceAlbum": "Album waaruit de afbeelding is geopend",
       "withOriginal": "Origineel ook uploaden",
-      "withOriginalDesc": "Voor afbeeldingen uit een lokale map: het origineel wordt met zijn bewerkingen geüpload en de export wordt erbovenop gestapeld. Afbeeldingen uit Immich worden altijd op hun origineel gestapeld."
+      "withOriginalDesc": "Voor afbeeldingen uit een lokale map: het origineel wordt met zijn bewerkingen geüpload en de export wordt erbovenop gestapeld. Afbeeldingen uit Immich worden altijd op hun origineel gestapeld.",
+      "replaceOriginal": "Replace original in albums and favorites",
+      "replaceOriginalDesc": "The export replaces the original in its albums and inherits its favorites. The original remains in Immich and stacked with the export."
     },
     "section": {
       "albums": "Albums",

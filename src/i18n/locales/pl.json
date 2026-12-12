@@ -1321,7 +1321,9 @@
       "noAlbum": "Bez albumu",
       "sourceAlbum": "Album, z którego otwarto zdjęcie",
       "withOriginal": "Prześlij także oryginał",
-      "withOriginalDesc": "Dla zdjęć z folderu lokalnego: oryginał jest przesyłany wraz z edycjami, a eksport układany na nim w stos. Zdjęcia z Immich są zawsze układane na swoim oryginale."
+      "withOriginalDesc": "Dla zdjęć z folderu lokalnego: oryginał jest przesyłany wraz z edycjami, a eksport układany na nim w stos. Zdjęcia z Immich są zawsze układane na swoim oryginale.",
+      "replaceOriginal": "Replace original in albums and favorites",
+      "replaceOriginalDesc": "The export replaces the original in its albums and inherits its favorites. The original remains in Immich and stacked with the export."
     },
     "section": {
       "albums": "Albumy",

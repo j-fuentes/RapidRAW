@@ -157,9 +157,10 @@ pub async fn immich_set_favorite(
 pub fn immich_prepare_export(
     album: String,
     with_original: bool,
+    replace_original: bool,
     app_handle: AppHandle,
 ) -> Result<String, String> {
-    super::uploads::prepare_export(&app_handle, &album, with_original)
+    super::uploads::prepare_export(&app_handle, &album, with_original, replace_original)
         .map(|folder| folder.to_string_lossy().into_owned())
 }
 

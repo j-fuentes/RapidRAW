@@ -1219,7 +1219,9 @@
       "noAlbum": "Inget album",
       "sourceAlbum": "Albumet som bilden öppnades från",
       "withOriginal": "Ladda även upp originalet",
-      "withOriginalDesc": "För bilder från en lokal mapp laddas originalet upp med sina redigeringar och den exporterade bilden läggs överst i en bildstapel tillsammans med det. Bilder från Immich grupperas alltid i en bildstapel med sitt original."
+      "withOriginalDesc": "För bilder från en lokal mapp laddas originalet upp med sina redigeringar och den exporterade bilden läggs överst i en bildstapel tillsammans med det. Bilder från Immich grupperas alltid i en bildstapel med sitt original.",
+      "replaceOriginal": "Replace original in albums and favorites",
+      "replaceOriginalDesc": "The export replaces the original in its albums and inherits its favorites. The original remains in Immich and stacked with the export."
     },
     "section": {
       "albums": "Album",

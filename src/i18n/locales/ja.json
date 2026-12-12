@@ -1219,7 +1219,9 @@
       "noAlbum": "アルバムなし",
       "sourceAlbum": "画像を開いたアルバム",
       "withOriginal": "オリジナルもアップロード",
-      "withOriginalDesc": "ローカルフォルダーの画像の場合: オリジナルが編集内容とともにアップロードされ、エクスポートがその上にスタックされます。Immich の画像は常にオリジナルの上にスタックされます。"
+      "withOriginalDesc": "ローカルフォルダーの画像の場合: オリジナルが編集内容とともにアップロードされ、エクスポートがその上にスタックされます。Immich の画像は常にオリジナルの上にスタックされます。",
+      "replaceOriginal": "Replace original in albums and favorites",
+      "replaceOriginalDesc": "The export replaces the original in its albums and inherits its favorites. The original remains in Immich and stacked with the export."
     },
     "section": {
       "albums": "アルバム",

@@ -1270,7 +1270,9 @@
       "noAlbum": "Sem álbum",
       "sourceAlbum": "Álbum a partir do qual a imagem foi aberta",
       "withOriginal": "Enviar também o original",
-      "withOriginalDesc": "Para imagens de uma pasta local: o original é enviado com as respetivas edições e a exportação é empilhada por cima. As imagens do Immich são sempre empilhadas sobre o seu original."
+      "withOriginalDesc": "Para imagens de uma pasta local: o original é enviado com as respetivas edições e a exportação é empilhada por cima. As imagens do Immich são sempre empilhadas sobre o seu original.",
+      "replaceOriginal": "Replace original in albums and favorites",
+      "replaceOriginalDesc": "The export replaces the original in its albums and inherits its favorites. The original remains in Immich and stacked with the export."
     },
     "section": {
       "albums": "Álbuns",

@@ -1321,7 +1321,9 @@
       "noAlbum": "Без альбома",
       "sourceAlbum": "Альбом, из которого открыто изображение",
       "withOriginal": "Загрузить и оригинал",
-      "withOriginalDesc": "Для изображений из локальной папки: оригинал загружается вместе с правками, а экспорт кладётся поверх него в стопку. Изображения из Immich всегда кладутся поверх своего оригинала."
+      "withOriginalDesc": "Для изображений из локальной папки: оригинал загружается вместе с правками, а экспорт кладётся поверх него в стопку. Изображения из Immich всегда кладутся поверх своего оригинала.",
+      "replaceOriginal": "Replace original in albums and favorites",
+      "replaceOriginalDesc": "The export replaces the original in its albums and inherits its favorites. The original remains in Immich and stacked with the export."
     },
     "section": {
       "albums": "Альбомы",

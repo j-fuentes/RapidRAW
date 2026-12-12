@@ -1321,7 +1321,9 @@
       "noAlbum": "Nėra albumo",
       "sourceAlbum": "Albumas, iš kurio buvo atidaryta nuotrauka",
       "withOriginal": "Taip pat įkelti originalą",
-      "withOriginalDesc": "Nuotraukoms iš vietinio aplanko: originalas įkeliamas kartu su pakeitimais, o eksportuota versija sugrupuojama ant jo. Nuotraukos iš Immich visada sugrupuojamos su savo originalu."
+      "withOriginalDesc": "Nuotraukoms iš vietinio aplanko: originalas įkeliamas kartu su pakeitimais, o eksportuota versija sugrupuojama ant jo. Nuotraukos iš Immich visada sugrupuojamos su savo originalu.",
+      "replaceOriginal": "Replace original in albums and favorites",
+      "replaceOriginalDesc": "The export replaces the original in its albums and inherits its favorites. The original remains in Immich and stacked with the export."
     },
     "section": {
       "albums": "Albumai",

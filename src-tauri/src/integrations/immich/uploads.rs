@@ -16,6 +16,7 @@ const CANCEL_POLL: Duration = Duration::from_millis(100);
 struct ExportTarget {
     album: ExportAlbum,
     with_original: bool,
+    replace_original: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -42,6 +43,7 @@ pub fn prepare_export(
     app_handle: &AppHandle,
     album: &str,
     with_original: bool,
+    replace_original: bool,
 ) -> Result<PathBuf, String> {
     session(app_handle)?;
     let root = app_handle
@@ -69,6 +71,7 @@ pub fn prepare_export(
         ExportTarget {
             album,
             with_original,
+            replace_original,
         },
     );
     Ok(folder)
@@ -168,10 +171,14 @@ async fn upload_export(
     }
     if let Some(original) = original {
         let mut ids = vec![new_id.clone(), original];
-        let stacked = client.stack_of(&ids[1]).await?;
-        for asset in stacked.map(|stack| stack.assets).unwrap_or_default() {
+        let members = client
+            .stack_of(&ids[1])
+            .await?
+            .map(|stack| stack.assets)
+            .unwrap_or_default();
+        for asset in &members {
             if !ids.contains(&asset.id) {
-                ids.push(asset.id);
+                ids.push(asset.id.clone());
             }
         }
         if let Err(e) = client.create_stack(&ids).await {
@@ -183,11 +190,73 @@ async fn upload_export(
                 output.display()
             );
         }
+        if target.replace_original && entry.is_some() {
+            replace_original(client, &new_id, &ids[1], &members).await;
+        }
     }
     if entry.is_some() {
         registry::set_listed_asset(source, &new_id);
     }
     Ok(())
+}
+
+async fn replace_original(
+    client: &ImmichClient,
+    exported_id: &str,
+    original_id: &str,
+    members: &[super::client::Asset],
+) {
+    let favorite = if members.iter().any(|asset| asset.id == original_id) {
+        members.iter().any(|asset| asset.is_favorite)
+    } else {
+        match client.asset(original_id).await {
+            Ok(asset) => asset.is_favorite,
+            Err(error) => {
+                log::warn!("Could not read Immich favorite state for {original_id}: {error}");
+                false
+            }
+        }
+    };
+    if favorite && let Err(error) = client.set_favorite(&[exported_id.to_string()], true).await {
+        log::warn!("Could not copy Immich favorite state to {exported_id}: {error}");
+    }
+
+    let mut ids: Vec<String> = members
+        .iter()
+        .map(|asset| asset.id.clone())
+        .filter(|id| id != exported_id)
+        .collect();
+    if !ids.iter().any(|id| id == original_id) {
+        ids.push(original_id.to_string());
+    }
+    let mut albums: HashMap<String, Vec<String>> = HashMap::new();
+    for id in ids {
+        match client.albums_of(&id).await {
+            Ok(found) => {
+                for album in found {
+                    let assets = albums.entry(album.id).or_default();
+                    if !assets.contains(&id) {
+                        assets.push(id.clone());
+                    }
+                }
+            }
+            Err(error) => log::warn!("Could not find albums for Immich asset {id}: {error}"),
+        }
+    }
+    for (album, assets) in albums {
+        if let Err(error) = client
+            .add_to_album(&album, &[exported_id.to_string()])
+            .await
+        {
+            log::warn!("Could not add {exported_id} to Immich album {album}: {error}");
+            continue;
+        }
+        if let Err(error) = client.remove_from_album(&album, &assets).await {
+            log::warn!(
+                "Could not remove replaced stack members from Immich album {album}: {error}"
+            );
+        }
+    }
 }
 
 pub struct VideoUpload {

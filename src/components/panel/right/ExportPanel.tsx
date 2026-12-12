@@ -565,7 +565,11 @@ export default function ExportPanel({
         exportSettings.exportOriginal = null;
         exportSettings.exportMasks = false;
         exportSettings.onConflict = ConflictAction.CreateUnique;
-        outputFolderOrFile = await prepareImmichExport(immichExport.album, immichExport.withOriginal);
+        outputFolderOrFile = await prepareImmichExport(
+          immichExport.album,
+          immichExport.withOriginal,
+          immichExport.replaceOriginal,
+        );
       } else if (isOriginalFolder) {
         outputFolderOrFile = 'originalFolderDummy';
       } else if (shouldChooseOutputFile) {

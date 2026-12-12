@@ -303,6 +303,17 @@ impl ImmichClient {
             .await
     }
 
+    pub async fn albums_of(&self, asset_id: &str) -> Result<Vec<Album>, String> {
+        if !is_asset_id(asset_id) {
+            return Err(format!("Invalid asset id {asset_id}"));
+        }
+        self.json(
+            self.request(Method::GET, &format!("/albums?assetId={asset_id}")),
+            "albums of an asset",
+        )
+        .await
+    }
+
     pub async fn create_album(&self, name: &str) -> Result<Album, String> {
         self.json(
             self.request(Method::POST, "/albums")
@@ -667,13 +678,22 @@ impl ImmichClient {
     }
 
     pub async fn add_to_album(&self, album_id: &str, asset_ids: &[String]) -> Result<(), String> {
-        self.send(
-            self.request(Method::PUT, &format!("/albums/{album_id}/assets"))
-                .json(&json!({ "ids": asset_ids })),
-            "adding to album",
-        )
-        .await
-        .map(|_| ())
+        let results: Value = self
+            .json(
+                self.request(Method::PUT, &format!("/albums/{album_id}/assets"))
+                    .json(&json!({ "ids": asset_ids })),
+                "adding to album",
+            )
+            .await?;
+        let failed = not_added(&results, asset_ids);
+        if failed.is_empty() {
+            Ok(())
+        } else {
+            Err(format!(
+                "Immich did not add to the album: {}",
+                failed.join(", ")
+            ))
+        }
     }
 
     pub async fn remove_from_album(
@@ -726,6 +746,36 @@ impl ImmichClient {
             .map(|b| b.to_vec())
             .map_err(|e| e.to_string())
     }
+}
+
+fn not_added(results: &Value, asset_ids: &[String]) -> Vec<String> {
+    let Some(items) = results.as_array() else {
+        return asset_ids
+            .iter()
+            .map(|id| format!("{id} (unexpected answer)"))
+            .collect();
+    };
+    asset_ids
+        .iter()
+        .filter_map(|id| {
+            let item = items
+                .iter()
+                .find(|item| item.get("id").and_then(Value::as_str) == Some(id));
+            match item {
+                Some(item) if item.get("success").and_then(Value::as_bool) == Some(true) => None,
+                Some(item) if item.get("error").and_then(Value::as_str) == Some("duplicate") => {
+                    None
+                }
+                Some(item) => Some(format!(
+                    "{id} ({})",
+                    item.get("error")
+                        .and_then(Value::as_str)
+                        .unwrap_or("not added")
+                )),
+                None => Some(format!("{id} (no answer)")),
+            }
+        })
+        .collect()
 }
 
 fn mime_for(file_name: &str) -> &'static str {

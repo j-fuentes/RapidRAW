@@ -243,4 +243,5 @@ export interface ImmichSettings {
   cacheLimitGb: number;
   exportAlbum: string;
   exportWithOriginal: boolean;
+  exportReplaceOriginal: boolean;
 }

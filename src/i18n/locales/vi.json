@@ -1219,7 +1219,9 @@
       "noAlbum": "Không có album",
       "sourceAlbum": "Album chứa ảnh khi mở",
       "withOriginal": "Tải lên cả ảnh gốc",
-      "withOriginalDesc": "Với ảnh trong thư mục trên máy: ảnh gốc được tải lên kèm chỉnh sửa, và ảnh xuất được xếp chồng lên trên. Ảnh từ Immich luôn được xếp chồng lên ảnh gốc của nó."
+      "withOriginalDesc": "Với ảnh trong thư mục trên máy: ảnh gốc được tải lên kèm chỉnh sửa, và ảnh xuất được xếp chồng lên trên. Ảnh từ Immich luôn được xếp chồng lên ảnh gốc của nó.",
+      "replaceOriginal": "Replace original in albums and favorites",
+      "replaceOriginalDesc": "The export replaces the original in its albums and inherits its favorites. The original remains in Immich and stacked with the export."
     },
     "section": {
       "albums": "Album",

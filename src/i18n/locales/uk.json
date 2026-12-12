@@ -1321,7 +1321,9 @@
       "noAlbum": "Без альбому",
       "sourceAlbum": "Альбом, з якого відкрито зображення",
       "withOriginal": "Вивантажити також оригінал",
-      "withOriginalDesc": "Для зображень із локальної папки: оригінал вивантажується разом із редагуваннями, а експорт додається до стосу поверх нього. Зображення з Immich завжди додаються до стосу поверх свого оригіналу."
+      "withOriginalDesc": "Для зображень із локальної папки: оригінал вивантажується разом із редагуваннями, а експорт додається до стосу поверх нього. Зображення з Immich завжди додаються до стосу поверх свого оригіналу.",
+      "replaceOriginal": "Replace original in albums and favorites",
+      "replaceOriginalDesc": "The export replaces the original in its albums and inherits its favorites. The original remains in Immich and stacked with the export."
     },
     "section": {
       "albums": "Альбоми",
