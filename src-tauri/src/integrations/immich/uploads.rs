@@ -81,6 +81,11 @@ fn export_target(output: &Path) -> Option<ExportTarget> {
         .find_map(|folder| EXPORT_TARGETS.lock().unwrap().get(folder).cloned())
 }
 
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub fn is_export_path(path: &Path) -> bool {
+    export_target(path).is_some()
+}
+
 fn file_name_of(path: &Path) -> String {
     path.file_name()
         .map(|n| n.to_string_lossy().into_owned())

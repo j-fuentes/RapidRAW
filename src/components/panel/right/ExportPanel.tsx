@@ -284,7 +284,7 @@ export default function ExportPanel({
         ? t('export.file.hdrPreviewOff')
         : null;
   const isAndroid = osPlatform === 'android';
-  const canExportToImmich = useImmichExportAvailable() && !isAndroid;
+  const canExportToImmich = useImmichExportAvailable();
   const usableDestination = (type: string) => (type === 'immich' && !canExportToImmich ? 'customFolder' : type);
   const destination = usableDestination(destinationType);
   const videoOutput = useVideoExportStore(useShallow(videoOutputOf));

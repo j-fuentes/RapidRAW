@@ -21,6 +21,8 @@ pub use config::ImmichSettings;
 pub use files::{ensure_local, ensure_media, project_originals_size};
 pub use thumbnails::placeholder_thumbnail;
 pub use trash::trash_remote;
+#[cfg(target_os = "android")]
+pub use uploads::is_export_path;
 pub use uploads::{VideoUpload, add_to_album, on_exported};
 
 const MIN_VERSION: (u32, u32, u32) = (2, 5, 0);

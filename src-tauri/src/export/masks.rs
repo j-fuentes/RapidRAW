@@ -193,15 +193,19 @@ pub fn export_masks_for_image(
             ensure_export_not_cancelled(cancellation_token)?;
             #[cfg(target_os = "android")]
             {
-                let file_name = mask_alpha_path
-                    .file_name()
-                    .and_then(|name| name.to_str())
-                    .ok_or_else(|| "Missing Android mask export file name".to_string())?;
-                crate::platform::android::save_image_bytes_to_android_gallery(
-                    file_name,
-                    "image/png",
-                    &alpha_bytes,
-                )?;
+                if crate::integrations::immich::is_export_path(&mask_alpha_path) {
+                    fs::write(&mask_alpha_path, alpha_bytes).map_err(|e| e.to_string())?;
+                } else {
+                    let file_name = mask_alpha_path
+                        .file_name()
+                        .and_then(|name| name.to_str())
+                        .ok_or_else(|| "Missing Android mask export file name".to_string())?;
+                    crate::platform::android::save_image_bytes_to_android_gallery(
+                        file_name,
+                        "image/png",
+                        &alpha_bytes,
+                    )?;
+                }
             }
 
             #[cfg(not(target_os = "android"))]
