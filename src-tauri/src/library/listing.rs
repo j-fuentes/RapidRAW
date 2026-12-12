@@ -173,6 +173,19 @@ pub struct ImageFile {
     group_id: Option<String>,
     #[serde(default)]
     needs_ai: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub immich_favorite: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub immich_stack: Option<ImmichStackBadge>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct ImmichStackBadge {
+    pub stack_id: String,
+    pub count: usize,
+    pub is_primary: bool,
+    pub parent: Option<String>,
 }
 
 impl ImageFile {
@@ -195,6 +208,8 @@ impl ImageFile {
             is_video_project,
             group_id: None,
             needs_ai: false,
+            immich_favorite: None,
+            immich_stack: None,
         }
     }
 }
@@ -522,6 +537,8 @@ pub fn build_image_file(
         flag: metadata.flag,
         is_cloud_placeholder,
         needs_ai: metadata.needs_ai,
+        immich_favorite: None,
+        immich_stack: None,
     }
 }
 

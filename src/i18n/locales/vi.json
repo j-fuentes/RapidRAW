@@ -1224,6 +1224,7 @@
     "section": {
       "albums": "Album",
       "empty": "Máy chủ chưa có album nào.",
+      "favorites": "Yêu thích",
       "error": "Không kết nối được Immich.",
       "loading": "Đang tải album…",
       "refresh": "Làm mới album",
@@ -1484,6 +1485,10 @@
       "imagesCount_one": "1 ảnh",
       "imagesCount_other": "{{count}} ảnh",
       "immichPlaceholder": "Lưu trên Immich, chưa tải về",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "Đã loại",
       "tooltipVirtualCopy": "Bản sao ảo"
     },

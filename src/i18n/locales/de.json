@@ -1224,6 +1224,7 @@
     "section": {
       "albums": "Alben",
       "empty": "Keine Alben auf dem Server.",
+      "favorites": "Favoriten",
       "error": "Immich ist nicht erreichbar.",
       "loading": "Alben werden geladen…",
       "refresh": "Alben aktualisieren",
@@ -1484,6 +1485,10 @@
       "imagesCount_one": "1 Bild",
       "imagesCount_other": "{{count}} Bilder",
       "immichPlaceholder": "In Immich gespeichert — nicht heruntergeladen",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "Abgelehnt",
       "tooltipVirtualCopy": "Virtuelle Kopie"
     },

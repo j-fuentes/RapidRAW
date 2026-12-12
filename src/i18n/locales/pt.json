@@ -1275,6 +1275,7 @@
     "section": {
       "albums": "Álbuns",
       "empty": "Não há álbuns no servidor.",
+      "favorites": "Favoritos",
       "error": "O Immich não está acessível.",
       "loading": "A carregar álbuns…",
       "refresh": "Atualizar álbuns",
@@ -1538,6 +1539,10 @@
       "imagesCount_many": "{{count}} imagens",
       "imagesCount_other": "{{count}} imagens",
       "immichPlaceholder": "Armazenado no Immich — não baixado",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "Rejeitada",
       "tooltipVirtualCopy": "Cópia Virtual"
     },

@@ -9,6 +9,7 @@ import {
   CloudUpload,
   Inbox,
   Library,
+  Heart,
   RefreshCw,
   Users,
 } from 'lucide-react';
@@ -19,7 +20,7 @@ import { FolderTreeSort } from '../../types/settings';
 import { SortDirection } from '../../types/library';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { TextVariants, TextWeights } from '../../types/typography';
-import { IMMICH_UNASSIGNED_ID, ImmichAlbum, toImmichAlbumId } from '../../utils/immichApi';
+import { IMMICH_FAVORITES_ID, IMMICH_UNASSIGNED_ID, ImmichAlbum, toImmichAlbumId } from '../../utils/immichApi';
 import ImmichRow from './ImmichRow';
 import ImmichTimeline from './ImmichTimeline';
 import { useImmichStore } from '../../store/useImmichStore';
@@ -54,7 +55,7 @@ export default function ImmichSection({
   showImageCounts,
 }: ImmichSectionProps) {
   const { t } = useTranslation();
-  const { isConfigured, albums, isLoading, error, syncStatus, loadAlbums } = useImmichStore(
+  const { isConfigured, albums, isLoading, error, syncStatus, loadAlbums, favoritesCount } = useImmichStore(
     useShallow((state) => ({
       isConfigured: state.isConfigured,
       syncStatus: state.syncStatus,
@@ -62,6 +63,7 @@ export default function ImmichSection({
       isLoading: state.isLoading,
       error: state.error,
       loadAlbums: state.loadAlbums,
+      favoritesCount: state.favoritesCount,
     })),
   );
   const appSettings = useSettingsStore((state) => state.appSettings);
@@ -116,6 +118,14 @@ export default function ImmichSection({
               {!query && (
                 <>
                   <ImmichTimeline selectedAlbumId={selectedAlbumId} onSelectAlbum={onSelectAlbum} />
+                  <ImmichRow
+                    icon={Heart}
+                    label={t('immich.section.favorites')}
+                    count={favoritesCount ?? undefined}
+                    showCount={showImageCounts}
+                    isSelected={selectedAlbumId === IMMICH_FAVORITES_ID}
+                    onSelect={() => onSelectAlbum(IMMICH_FAVORITES_ID, t('immich.section.favorites'), [])}
+                  />
                   <ImmichRow
                     icon={Library}
                     label={t('immich.section.albums')}

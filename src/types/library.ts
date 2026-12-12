@@ -63,6 +63,7 @@ export interface FilterCriteria {
   rawStatus: RawStatus;
   editedStatus?: EditedStatus;
   flagStatus?: FlagStatus;
+  immichFavorites?: boolean;
 }
 
 export interface Folder {
@@ -87,6 +88,15 @@ export interface ImageFile {
   is_video_project?: boolean;
   group_id: string | null;
   needs_ai: boolean;
+  immich_favorite?: boolean | null;
+  immich_stack?: ImmichStackBadge | null;
+}
+
+export interface ImmichStackBadge {
+  stackId: string;
+  count: number;
+  isPrimary: boolean;
+  parent: string | null;
 }
 
 export interface SortCriteria {

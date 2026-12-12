@@ -1224,6 +1224,7 @@
     "section": {
       "albums": "相册",
       "empty": "服务器上没有相册。",
+      "favorites": "收藏",
       "error": "无法连接到 Immich。",
       "loading": "正在加载相册…",
       "refresh": "刷新相册",
@@ -1484,6 +1485,10 @@
       "imagesCount_one": "1 张图像",
       "imagesCount_other": "{{count}} 张图像",
       "immichPlaceholder": "存储在 Immich 中 — 未下载",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "已拒绝",
       "tooltipVirtualCopy": "虚拟副本"
     },

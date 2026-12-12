@@ -1275,6 +1275,7 @@
     "section": {
       "albums": "Àlbums",
       "empty": "No hi ha àlbums al servidor.",
+      "favorites": "Preferits",
       "error": "No es pot accedir a Immich.",
       "loading": "Carregant àlbums…",
       "refresh": "Actualitza els àlbums",
@@ -1538,6 +1539,10 @@
       "imagesCount_many": "{{count}} imatges",
       "imagesCount_other": "{{count}} imatges",
       "immichPlaceholder": "Emmagatzemat a Immich — no baixat",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "Rebutjada",
       "tooltipVirtualCopy": "Còpia virtual"
     },

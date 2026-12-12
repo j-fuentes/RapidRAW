@@ -1224,6 +1224,7 @@
     "section": {
       "albums": "アルバム",
       "empty": "サーバーにアルバムがありません。",
+      "favorites": "お気に入り",
       "error": "Immich に接続できません。",
       "loading": "アルバムを読み込み中…",
       "refresh": "アルバムを更新",
@@ -1484,6 +1485,10 @@
       "imagesCount_one": "1 枚の画像",
       "imagesCount_other": "{{count}} 枚の画像",
       "immichPlaceholder": "Immichに保存されています — 未ダウンロード",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "除外",
       "tooltipVirtualCopy": "仮想コピー"
     },

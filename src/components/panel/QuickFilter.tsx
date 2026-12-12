@@ -1,4 +1,4 @@
-import { Check, Star } from 'lucide-react';
+import { Check, Heart, Star } from 'lucide-react';
 import clsx from 'clsx';
 import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { FLAG_ICONS } from '../../utils/imageFlags';
 import { COLOR_LABELS } from '../../utils/adjustments';
 import { useLibraryStore } from '../../store/useLibraryStore';
 import { useUIStore } from '../../store/useUIStore';
+import { isImmichAlbumId } from '../../utils/immichApi';
 
 const ALL_COLORS = [...COLOR_LABELS, { name: 'none', color: '#9ca3af' }];
 
@@ -19,10 +20,11 @@ export function useQuickFilterToggle(key: 'quickFilter' | 'dockedQuickFilter') {
 
 export function QuickFilterControls({ className }: { className: string }) {
   const { t } = useTranslation();
-  const { filterCriteria, setFilterCriteria } = useLibraryStore(
+  const { filterCriteria, setFilterCriteria, isImmichLibrary } = useLibraryStore(
     useShallow((state) => ({
       filterCriteria: state.filterCriteria,
       setFilterCriteria: state.setFilterCriteria,
+      isImmichLibrary: isImmichAlbumId(state.activeAlbumId),
     })),
   );
   const ratingOp = RATING_OPERATORS[filterCriteria.ratingOperator ?? 'gte'];
@@ -111,6 +113,26 @@ export function QuickFilterControls({ className }: { className: string }) {
           />
         </button>
       </div>
+
+      {isImmichLibrary && (
+        <>
+          <div className="h-4 w-px bg-border-color"></div>
+          <button
+            className="focus:outline-none transition-transform active:scale-95 hover:scale-110"
+            onClick={() => setFilterCriteria((prev) => ({ ...prev, immichFavorites: !prev.immichFavorites }))}
+            data-tooltip={t('immich.section.favorites')}
+            aria-pressed={!!filterCriteria.immichFavorites}
+          >
+            <Heart
+              size={16}
+              className={clsx(
+                'transition-colors duration-150',
+                filterCriteria.immichFavorites ? 'text-accent fill-accent' : 'text-text-secondary hover:text-accent',
+              )}
+            />
+          </button>
+        </>
+      )}
 
       <div className="h-4 w-px bg-border-color"></div>
 

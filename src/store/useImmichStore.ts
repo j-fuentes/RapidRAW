@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { useSettingsStore } from './useSettingsStore';
 import {
   getImmichApiKey,
+  getImmichFavoritesCount,
   getImmichSyncStatus,
   ImmichAlbum,
   ImmichSyncStatus,
@@ -17,8 +18,10 @@ interface ImmichState {
   error: string | null;
   timeline: ImmichTimelineMonth[];
   syncStatus: ImmichSyncStatus;
+  favoritesCount: number | null;
   setSyncStatus(syncStatus: ImmichSyncStatus): void;
   loadTimeline(): Promise<void>;
+  loadFavoritesCount(): Promise<void>;
   refresh(): Promise<void>;
   loadAlbums(): Promise<void>;
 }
@@ -30,12 +33,20 @@ export const useImmichStore = create<ImmichState>((set, get) => ({
   error: null,
   timeline: [],
   syncStatus: { offline: false, pending: 0 },
+  favoritesCount: null,
   setSyncStatus: (syncStatus) => set({ syncStatus }),
   loadTimeline: async () => {
     try {
       set({ timeline: await listImmichTimeline() });
     } catch (err) {
       console.error('Failed to load the Immich timeline:', err);
+    }
+  },
+  loadFavoritesCount: async () => {
+    try {
+      set({ favoritesCount: await getImmichFavoritesCount() });
+    } catch (error) {
+      console.error('Failed to load Immich favorites count:', error);
     }
   },
 
@@ -48,6 +59,7 @@ export const useImmichStore = create<ImmichState>((set, get) => ({
       if (isConfigured) {
         set({ syncStatus: await getImmichSyncStatus() });
         await get().loadAlbums();
+        await get().loadFavoritesCount();
       }
     } catch (err) {
       console.error('Failed to read Immich settings:', err);

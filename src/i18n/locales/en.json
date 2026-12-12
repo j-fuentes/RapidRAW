@@ -1224,6 +1224,7 @@
     "section": {
       "albums": "Albums",
       "empty": "No albums on the server.",
+      "favorites": "Favorites",
       "error": "Immich is not reachable.",
       "loading": "Loading albums…",
       "refresh": "Refresh albums",
@@ -1484,6 +1485,10 @@
       "imagesCount_one": "1 image",
       "imagesCount_other": "{{count}} images",
       "immichPlaceholder": "Stored in Immich — not downloaded",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "Rejected",
       "tooltipVirtualCopy": "Virtual Copy"
     },

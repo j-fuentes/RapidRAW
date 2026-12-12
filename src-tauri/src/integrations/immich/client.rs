@@ -48,6 +48,8 @@ pub struct Asset {
     #[serde(default)]
     pub is_trashed: bool,
     #[serde(default)]
+    pub is_favorite: bool,
+    #[serde(default)]
     pub owner_id: String,
     #[serde(default)]
     pub visibility: Option<String>,
@@ -100,6 +102,8 @@ pub struct UploadResult {
 #[derive(Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Stack {
+    #[serde(default)]
+    pub id: String,
     pub primary_asset_id: String,
     pub assets: Vec<Asset>,
 }
@@ -153,6 +157,11 @@ struct SearchPage {
 #[derive(Deserialize)]
 struct SearchResponse {
     assets: SearchPage,
+}
+
+#[derive(Deserialize)]
+struct SearchStatistics {
+    total: u64,
 }
 
 pub fn is_asset_id(id: &str) -> bool {
@@ -336,6 +345,17 @@ impl ImmichClient {
         Ok((result.assets.items, result.assets.next_page.is_some()))
     }
 
+    pub async fn count(&self, query: Value) -> Result<u64, String> {
+        let result: SearchStatistics = self
+            .json(
+                self.request(Method::POST, "/search/statistics")
+                    .json(&query),
+                "search",
+            )
+            .await?;
+        Ok(result.total)
+    }
+
     pub async fn stack(&self, stack_id: &str) -> Result<Stack, String> {
         self.json(
             self.request(Method::GET, &format!("/stacks/{stack_id}")),
@@ -378,6 +398,16 @@ impl ImmichClient {
         Ok(ids)
     }
 
+    pub async fn set_favorite(&self, asset_ids: &[String], favorite: bool) -> Result<(), String> {
+        self.send(
+            self.request(Method::PUT, "/assets")
+                .json(&json!({ "ids": asset_ids, "isFavorite": favorite })),
+            "updating favorites",
+        )
+        .await
+        .map(|_| ())
+    }
+
     pub async fn stack_of(&self, asset_id: &str) -> Result<Option<Stack>, String> {
         match self.stack_id_of(asset_id).await? {
             Some(id) => self.stack(&id).await.map(Some),
@@ -390,15 +420,19 @@ impl ImmichClient {
         album_id: Option<&str>,
         from: Option<&str>,
         until: Option<&str>,
+        favorites: bool,
     ) -> Result<HashMap<String, Option<String>>, String> {
-        let album = album_id
+        let mut params = album_id
             .map(|id| format!("&albumId={id}"))
             .unwrap_or_default();
+        if favorites {
+            params.push_str("&isFavorite=true");
+        }
         let buckets: Vec<TimelineBucketRef> = self
             .json(
                 self.request(
                     Method::GET,
-                    &format!("/timeline/buckets?withStacked=true{album}"),
+                    &format!("/timeline/buckets?withStacked=true{params}"),
                 ),
                 "timeline",
             )
@@ -417,7 +451,7 @@ impl ImmichClient {
                 self.json::<TimelineBucket>(
                     self.request(
                         Method::GET,
-                        &format!("/timeline/bucket?withStacked=true&timeBucket={bucket}{album}"),
+                        &format!("/timeline/bucket?withStacked=true&timeBucket={bucket}{params}"),
                     ),
                     "timeline",
                 )

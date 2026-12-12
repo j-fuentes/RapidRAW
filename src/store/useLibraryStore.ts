@@ -36,6 +36,7 @@ interface LibraryState {
   albumTree: AlbumItem[];
   activeAlbumId: string | null;
   expandedAlbumGroups: Set<string>;
+  expandedImmichStacks: Record<string, string[]>;
 
   // Images & Selection
   imageList: Array<ImageFile>;
@@ -81,6 +82,7 @@ export const useLibraryStore = create<LibraryState>((set) => ({
   albumTree: [],
   activeAlbumId: null,
   expandedAlbumGroups: new Set<string>(),
+  expandedImmichStacks: {},
 
   imageList: [],
   imageRatings: {},

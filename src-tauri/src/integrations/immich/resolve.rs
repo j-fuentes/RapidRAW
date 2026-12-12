@@ -5,12 +5,15 @@ use std::path::{Path, PathBuf};
 
 use super::client::{Asset, ImmichClient, Stack};
 use super::registry::{self, AssetDetails, RemoteImage};
+use crate::library::listing::ImmichStackBadge;
 
 #[derive(Debug, Clone)]
 pub struct Resolved {
     pub path: PathBuf,
     pub image: RemoteImage,
     pub file_modified_at: Option<String>,
+    pub is_favorite: bool,
+    pub immich_stack: Option<ImmichStackBadge>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
@@ -20,6 +23,7 @@ pub struct Filter {
     pub not_in_album: bool,
     pub taken_from: Option<String>,
     pub taken_until: Option<String>,
+    pub is_favorite: Option<bool>,
 }
 
 impl Filter {
@@ -36,6 +40,9 @@ impl Filter {
         }
         if let Some(until) = day_start(self.taken_until.as_deref(), 1) {
             query["takenBefore"] = json!(until);
+        }
+        if let Some(favorite) = self.is_favorite {
+            query["isFavorite"] = json!(favorite);
         }
         query
     }
@@ -88,6 +95,21 @@ impl StackIndex {
     fn primary_of(&self, asset: &Asset) -> Option<&str> {
         let stack = &self.stacks[*self.by_asset.get(&asset.id)?];
         (stack.primary_asset_id != asset.id).then_some(stack.primary_asset_id.as_str())
+    }
+
+    fn badge(&self, asset: &Asset) -> Option<ImmichStackBadge> {
+        let stack = &self.stacks[*self.by_asset.get(&asset.id)?];
+        let count = stack
+            .assets
+            .iter()
+            .filter(|member| !member.is_trashed && member.kind == "IMAGE")
+            .count();
+        (count > 1).then(|| ImmichStackBadge {
+            stack_id: stack.id.clone(),
+            count,
+            is_primary: asset.id == stack.primary_asset_id,
+            parent: None,
+        })
     }
 
     fn companions<'a>(&'a self, asset: &'a Asset) -> impl Iterator<Item = &'a Asset> {
@@ -153,6 +175,7 @@ async fn stacks_for(
             filter.album_id.as_deref(),
             month(filter.taken_from.as_deref()),
             month(filter.taken_until.as_deref()),
+            filter.is_favorite == Some(true),
         )
         .await
         .unwrap_or_else(|error| {
@@ -243,6 +266,9 @@ pub async fn listing(
         resolved.push(Resolved {
             path,
             file_modified_at: source.file_modified_at.clone(),
+            is_favorite: listed.is_favorite
+                || stacks.companions(listed).any(|asset| asset.is_favorite),
+            immich_stack: stacks.badge(listed),
             image: RemoteImage {
                 asset_id: source.id.clone(),
                 listed_asset_id: listed.id.clone(),

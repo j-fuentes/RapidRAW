@@ -1326,6 +1326,7 @@
     "section": {
       "albums": "Albumy",
       "empty": "Brak albumów na serwerze.",
+      "favorites": "Ulubione",
       "error": "Immich jest niedostępny.",
       "loading": "Wczytywanie albumów…",
       "refresh": "Odśwież albumy",
@@ -1592,6 +1593,10 @@
       "imagesCount_many": "{{count}} obrazów",
       "imagesCount_other": "{{count}} obrazów",
       "immichPlaceholder": "Przechowywane w Immich — niepobrane",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "Odrzucone",
       "tooltipVirtualCopy": "Kopia wirtualna"
     },

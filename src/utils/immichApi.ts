@@ -4,6 +4,7 @@ import { ImmichSettings } from '../types/settings';
 
 const IMMICH_ALBUM_PREFIX = 'immich:';
 export const IMMICH_UNASSIGNED_ID = `${IMMICH_ALBUM_PREFIX}unassigned`;
+export const IMMICH_FAVORITES_ID = `${IMMICH_ALBUM_PREFIX}favorites`;
 const FILTER_MARKER = '?';
 
 export const isImmichAlbumId = (albumId: string | null | undefined): albumId is string =>
@@ -18,6 +19,8 @@ const ImmichInvokes = {
   ListAlbums: 'immich_list_albums',
   CreateAlbum: 'immich_create_album',
   GetImages: 'immich_get_images',
+  StackMembers: 'immich_stack_members',
+  SetFavorite: 'immich_set_favorite',
   Timeline: 'immich_timeline',
   SyncStatus: 'immich_sync_status',
   Flush: 'immich_flush',
@@ -26,6 +29,7 @@ const ImmichInvokes = {
   MediaRefs: 'immich_media_refs',
   LinkMedia: 'immich_link_media',
   CancelDownload: 'immich_cancel_download',
+  FavoritesCount: 'immich_favorites_count',
 } as const;
 
 export const DEFAULT_IMMICH_SETTINGS: ImmichSettings = {
@@ -81,6 +85,7 @@ export interface ImmichFilter {
   notInAlbum?: boolean;
   takenFrom?: string | null;
   takenUntil?: string | null;
+  isFavorite?: boolean;
 }
 
 export const filterToAlbumId = (filter: ImmichFilter) =>
@@ -89,6 +94,7 @@ export const filterToAlbumId = (filter: ImmichFilter) =>
 const albumIdToFilter = (albumId: string): ImmichFilter => {
   const rest = albumId.slice(IMMICH_ALBUM_PREFIX.length);
   if (rest === 'unassigned') return { notInAlbum: true };
+  if (rest === 'favorites') return { isFavorite: true };
   if (rest.startsWith(FILTER_MARKER)) {
     try {
       return JSON.parse(rest.slice(FILTER_MARKER.length));
@@ -120,6 +126,7 @@ export const listImmichAlbums = () => invoke<ImmichAlbum[]>(ImmichInvokes.ListAl
 export const createImmichAlbum = (name: string) => invoke<ImmichAlbum>(ImmichInvokes.CreateAlbum, { name });
 
 export const listImmichTimeline = () => invoke<ImmichTimelineMonth[]>(ImmichInvokes.Timeline);
+export const getImmichFavoritesCount = () => invoke<number>(ImmichInvokes.FavoritesCount);
 
 export const monthFilter = (timeBucket: string): ImmichFilter => {
   const [year, month] = timeBucket.split('-').map(Number);
@@ -137,6 +144,11 @@ export const getImmichAlbumImages = async (albumId: string) => {
   images.forEach((image) => immichPaths.add(image.path.split('?vc=')[0]));
   return images;
 };
+
+export const getImmichStackMembers = (path: string) => invoke<ImageFile[]>(ImmichInvokes.StackMembers, { path });
+
+export const setImmichFavorite = (paths: string[], favorite: boolean, refresh: string[] = []) =>
+  invoke<Record<string, boolean>>(ImmichInvokes.SetFavorite, { paths, favorite, refresh });
 
 export const immichMediaRefs = (paths: Array<string>) =>
   paths.some(isImmichPath)

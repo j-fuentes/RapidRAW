@@ -1224,6 +1224,7 @@
     "section": {
       "albums": "앨범",
       "empty": "서버에 앨범이 없습니다.",
+      "favorites": "즐겨찾기",
       "error": "Immich에 연결할 수 없습니다.",
       "loading": "앨범 불러오는 중…",
       "refresh": "앨범 새로고침",
@@ -1484,6 +1485,10 @@
       "imagesCount_one": "이미지 1개",
       "imagesCount_other": "이미지 {{count}}개",
       "immichPlaceholder": "Immich에 저장됨 — 다운로드되지 않음",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "거부됨",
       "tooltipVirtualCopy": "가상 복사본"
     },

@@ -1326,6 +1326,7 @@
     "section": {
       "albums": "Albumai",
       "empty": "Serveryje albumų nėra.",
+      "favorites": "Mėgstamiausi",
       "error": "Immich serveris nepasiekiamas.",
       "loading": "Įkeliami albumai…",
       "refresh": "Atnaujinti albumus",
@@ -1592,6 +1593,10 @@
       "imagesCount_many": "{{count}} nuotraukų",
       "imagesCount_other": "{{count}} nuotrauka",
       "immichPlaceholder": "Saugoma Immich — neatsisiųsta",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "Atmesta",
       "tooltipVirtualCopy": "Virtuali kopija"
     },

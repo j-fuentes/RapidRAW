@@ -27,6 +27,8 @@ import { isImmichAlbumId } from '../../../utils/immichApi';
 import { photoItems, videoFactItems } from '../editor/ExifIcons';
 import { useCtrlClickMenuGuard } from '../../../hooks/useCtrlClickMenuGuard';
 import { VideoBadge, VideoSkim } from './VideoOverlays';
+import ImmichStackBadge from '../../immich/ImmichStackBadge';
+import ImmichFavoriteButton from '../../immich/ImmichFavoriteButton';
 
 const LIST_DATE_FORMAT = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 const LIST_TIME_FORMAT = new Intl.DateTimeFormat([], { hour: '2-digit', minute: '2-digit' });
@@ -56,6 +58,8 @@ const ThumbnailComponent = ({
   isVideo,
   isVideoProject,
   groupBadgeLabel,
+  immichStack,
+  immichFavorite,
   onAspectRatioLoaded,
   showFileInfo = true,
 }: any) => {
@@ -292,6 +296,16 @@ const ThumbnailComponent = ({
             )}
           </div>
         )}
+        {immichStack && (
+          <div className="absolute top-1.5 left-1.5 z-20 pointer-events-none">
+            <ImmichStackBadge path={path} stack={immichStack} />
+          </div>
+        )}
+        {immichFavorite !== undefined && (
+          <div className="absolute top-1.5 right-1.5 z-20 pointer-events-none">
+            <ImmichFavoriteButton path={path} favorite={immichFavorite} />
+          </div>
+        )}
       </div>
 
       <ThumbnailBadges
@@ -454,6 +468,8 @@ const ListItemComponent = ({
   isCloudPlaceholder,
   isPrevSelected,
   isNextSelected,
+  immichStack,
+  immichFavorite,
 }: any) => {
   const { t } = useTranslation();
   const data = useProcessStore((s) => s.thumbnails[path]);
@@ -702,6 +718,8 @@ const ListItemComponent = ({
         <Text variant={TextVariants.small} className="truncate" weight={TextWeights.medium} color={TextColors.primary}>
           {baseName}
         </Text>
+        {immichStack && <ImmichStackBadge path={path} stack={immichStack} />}
+        {immichFavorite !== undefined && <ImmichFavoriteButton path={path} favorite={immichFavorite} />}
         {isVirtualCopy && (
           <Text
             as="div"
@@ -961,6 +979,8 @@ export const Row = ({
                 isCloudPlaceholder={imageFile.is_cloud_placeholder}
                 isPrevSelected={isPrevSelected}
                 isNextSelected={isNextSelected}
+                immichStack={imageFile.immich_stack}
+                immichFavorite={imageFile.immich_favorite ?? undefined}
               />
             ) : (
               <Thumbnail
@@ -981,6 +1001,8 @@ export const Row = ({
                 isVideo={imageFile.is_video}
                 isVideoProject={imageFile.is_video_project}
                 groupBadgeLabel={imageFile.group_id && groupBadgeInfo?.get(imageFile.group_id)?.label}
+                immichStack={imageFile.immich_stack}
+                immichFavorite={imageFile.immich_favorite ?? undefined}
                 onAspectRatioLoaded={onAspectRatioLoaded}
                 showFileInfo={showFileInfo}
               />

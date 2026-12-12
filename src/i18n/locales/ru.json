@@ -1326,6 +1326,7 @@
     "section": {
       "albums": "Альбомы",
       "empty": "На сервере нет альбомов.",
+      "favorites": "Избранное",
       "error": "Immich недоступен.",
       "loading": "Загрузка альбомов…",
       "refresh": "Обновить альбомы",
@@ -1592,6 +1593,10 @@
       "imagesCount_many": "{{count}} изображений",
       "imagesCount_other": "{{count}} изображений",
       "immichPlaceholder": "Хранится в Immich — не загружено",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "Отклонено",
       "tooltipVirtualCopy": "Виртуальная копия"
     },

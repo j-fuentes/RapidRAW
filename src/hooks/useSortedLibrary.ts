@@ -12,6 +12,7 @@ import {
 } from '../types/library';
 import { GroupingMode } from '../types/settings';
 import { buildImageGroups, GroupBadgeInfo, GroupId } from '../utils/imageGrouping';
+import { placeImmichStackMembers } from '../components/immich/immichStacks';
 
 export const ADVANCED_QUERY_REGEX =
   /^(iso|aperture|f|shutter|s|focal|mm|rating|color|camera|make|model|lens)(?=\s*[:<>=])\s*(?::)?\s*(>=|<=|>|<|=)?\s*(.+)$/i;
@@ -108,6 +109,7 @@ function computeGroupedLibrary(
   options: { includeBadges: boolean } = { includeBadges: true },
 ): GroupedLibrary {
   const { imageList, imageRatings, filterCriteria, searchCriteria, sortCriteria } = libraryState;
+  const expandedImmichStacks = libraryState.expandedImmichStacks ?? {};
   const exifByPath: Record<string, Record<string, string>> = libraryState.exifByPath ?? NO_EXIF;
   const { appSettings } = settingsState;
 
@@ -129,6 +131,8 @@ function computeGroupedLibrary(
     }
 
     if (!matchesFlagFilter(image.flag, filterCriteria.flagStatus)) return false;
+
+    if (filterCriteria.immichFavorites && !image.immich_favorite) return false;
 
     return matchesColorFilter(image.tags, filterCriteria.colors);
   };
@@ -326,12 +330,14 @@ function computeGroupedLibrary(
     return order === SortDirection.Ascending ? comparison : -comparison;
   });
 
+  const displayList = placeImmichStackMembers(list, expandedImmichStacks);
+
   const badges =
     isGroupingActive && options.includeBadges
       ? buildImageGroups(imageList, groupingMode, appSettings?.groupEditedFiles ?? true).badges
       : null;
 
-  return { displayList: list, badges };
+  return { displayList, badges };
 }
 
 export function computeSortedLibrary(libraryState: any, settingsState: any): ImageFile[] {
@@ -343,6 +349,7 @@ export function useSortedLibrary() {
   const imageRatings = useLibraryStore((state) => state.imageRatings);
   const filterCriteria = useLibraryStore((state) => state.filterCriteria);
   const searchCriteria = useLibraryStore((state) => state.searchCriteria);
+  const expandedImmichStacks = useLibraryStore((state) => state.expandedImmichStacks);
   const sortCriteria = useLibraryStore((state) => state.sortCriteria);
   const needsExif = useLibraryStore((state) => usesExif(state.sortCriteria, state.searchCriteria));
   const exifByPath = useLibraryStore((state) => (needsExif ? state.exifByPath : NO_EXIF));
@@ -354,11 +361,20 @@ export function useSortedLibrary() {
 
   const displayList = useMemo(() => {
     return computeGroupedLibrary(
-      { imageList, imageRatings, filterCriteria, searchCriteria, sortCriteria, exifByPath },
+      { imageList, imageRatings, filterCriteria, searchCriteria, sortCriteria, exifByPath, expandedImmichStacks },
       { appSettings },
       { includeBadges: false },
     ).displayList;
-  }, [imageList, sortCriteria, imageRatings, filterCriteria, searchCriteria, appSettings, exifByPath]);
+  }, [
+    imageList,
+    sortCriteria,
+    imageRatings,
+    filterCriteria,
+    searchCriteria,
+    appSettings,
+    exifByPath,
+    expandedImmichStacks,
+  ]);
 
   const badges = useMemo(
     () => (groupingMode !== 'off' ? buildImageGroups(imageList, groupingMode, groupEditedFiles).badges : null),

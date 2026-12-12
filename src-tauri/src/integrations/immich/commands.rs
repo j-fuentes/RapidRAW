@@ -1,4 +1,6 @@
 use serde::Serialize;
+use serde_json::json;
+use std::collections::HashMap;
 use std::path::Path;
 use tauri::AppHandle;
 
@@ -88,6 +90,70 @@ pub async fn immich_timeline(app_handle: AppHandle) -> Result<Vec<TimelineMonth>
 }
 
 #[tauri::command]
+pub async fn immich_favorites_count(app_handle: AppHandle) -> Result<u64, String> {
+    session(&app_handle)?
+        .client
+        .count(json!({ "type": "IMAGE", "isFavorite": true }))
+        .await
+}
+
+#[tauri::command]
+pub async fn immich_set_favorite(
+    paths: Vec<String>,
+    favorite: bool,
+    refresh: Vec<String>,
+    app_handle: AppHandle,
+) -> Result<HashMap<String, bool>, String> {
+    let session = session(&app_handle)?;
+    let mut ids = Vec::new();
+    for path in &paths {
+        let (source, _) = crate::library::sidecars::parse_virtual_path(path);
+        let entry = registry::get(&source).ok_or("This image is not in Immich.")?;
+        if favorite {
+            ids.push(entry.listed_asset_id);
+        } else if let Some(stack) = session.client.stack_of(&entry.listed_asset_id).await? {
+            ids.extend(
+                stack
+                    .assets
+                    .into_iter()
+                    .filter(|asset| asset.is_favorite)
+                    .map(|asset| asset.id),
+            );
+        } else {
+            let asset = session.client.asset(&entry.listed_asset_id).await?;
+            if asset.is_favorite {
+                ids.push(asset.id);
+            }
+        }
+    }
+    ids.sort();
+    ids.dedup();
+    if !ids.is_empty() {
+        session.client.set_favorite(&ids, favorite).await?;
+    }
+
+    let mut states = HashMap::new();
+    for path in paths.iter().chain(refresh.iter()) {
+        let (source, _) = crate::library::sidecars::parse_virtual_path(path);
+        let Some(entry) = registry::get(&source) else {
+            continue;
+        };
+        let is_favorite = match session.client.stack_of(&entry.listed_asset_id).await? {
+            Some(stack) => stack.assets.iter().any(|asset| asset.is_favorite),
+            None => {
+                session
+                    .client
+                    .asset(&entry.listed_asset_id)
+                    .await?
+                    .is_favorite
+            }
+        };
+        states.insert(path.clone(), is_favorite);
+    }
+    Ok(states)
+}
+
+#[tauri::command]
 pub fn immich_prepare_export(
     album: String,
     with_original: bool,
@@ -145,20 +211,108 @@ pub async fn immich_get_images(
 
     let mut local_paths = Vec::new();
     let mut placeholders = Vec::new();
+    let mut favorites = HashMap::new();
+    let mut stacks = HashMap::new();
     for item in resolved {
         let path = item.path.to_string_lossy().into_owned();
+        favorites.insert(path.clone(), item.is_favorite);
+        if let Some(stack) = item.immich_stack.clone() {
+            stacks.insert(path.clone(), stack);
+        }
         if item.path.exists() {
             local_paths.extend(virtual_copies(&item.path));
             local_paths.push(path);
         } else {
-            placeholders.push(placeholder_file(&path, item.file_modified_at.as_deref()));
+            let mut placeholder = placeholder_file(&path, item.file_modified_at.as_deref());
+            placeholder.immich_favorite = Some(item.is_favorite);
+            placeholder.immich_stack = item.immich_stack;
+            placeholders.push(placeholder);
         }
         registry::insert(item.path, item.image);
     }
 
     let mut files =
         crate::library::albums::get_album_images(local_paths, app_handle.clone()).await?;
+    for file in &mut files {
+        let path = file.path.split("?vc=").next().unwrap_or(&file.path);
+        file.immich_favorite = favorites.get(path).copied();
+        file.immich_stack = stacks.get(path).cloned();
+    }
     files.extend(placeholders);
+    Ok(files)
+}
+
+#[tauri::command]
+pub async fn immich_stack_members(
+    path: String,
+    app_handle: AppHandle,
+) -> Result<Vec<ImageFile>, String> {
+    let (parent, _) = crate::library::sidecars::parse_virtual_path(&path);
+    let parent_image = registry::get(&parent).ok_or("This image is not in Immich.")?;
+    let session = session(&app_handle)?;
+    let stack = session
+        .client
+        .stack_of(&parent_image.listed_asset_id)
+        .await?
+        .ok_or("This image is not part of an Immich stack.")?;
+    let parent_path = parent.to_string_lossy().into_owned();
+    let count = stack
+        .assets
+        .iter()
+        .filter(|asset| !asset.is_trashed && asset.kind == "IMAGE")
+        .count();
+    let mut local_paths = Vec::new();
+    let mut placeholders = Vec::new();
+    let mut info = HashMap::new();
+    for asset in stack
+        .assets
+        .iter()
+        .filter(|asset| !asset.is_trashed && asset.kind == "IMAGE")
+    {
+        let member_path = resolve::cache_path(asset, &session.cache_dir);
+        if member_path == parent || !crate::decode::formats::is_supported_image_file(&member_path) {
+            continue;
+        }
+        let member = member_path.to_string_lossy().into_owned();
+        let image = registry::RemoteImage {
+            asset_id: asset.id.clone(),
+            listed_asset_id: asset.id.clone(),
+            album_id: parent_image.album_id.clone(),
+        };
+        registry::insert(member_path.clone(), image);
+        info.insert(
+            member.clone(),
+            (asset.is_favorite, asset.id == stack.primary_asset_id),
+        );
+        if member_path.exists() {
+            local_paths.push(member);
+        } else {
+            let mut placeholder = placeholder_file(&member, asset.file_modified_at.as_deref());
+            placeholder.immich_favorite = Some(asset.is_favorite);
+            placeholder.immich_stack = Some(crate::library::listing::ImmichStackBadge {
+                stack_id: stack.id.clone(),
+                count,
+                is_primary: asset.id == stack.primary_asset_id,
+                parent: Some(parent_path.clone()),
+            });
+            placeholders.push(placeholder);
+        }
+    }
+    let mut files = crate::library::albums::get_album_images(local_paths, app_handle).await?;
+    for file in &mut files {
+        let base = file.path.split("?vc=").next().unwrap_or(&file.path);
+        if let Some((favorite, primary)) = info.get(base) {
+            file.immich_favorite = Some(*favorite);
+            file.immich_stack = Some(crate::library::listing::ImmichStackBadge {
+                stack_id: stack.id.clone(),
+                count,
+                is_primary: *primary,
+                parent: Some(parent_path.clone()),
+            });
+        }
+    }
+    files.extend(placeholders);
+    files.sort_by_key(|file| file.path.clone());
     Ok(files)
 }
 

@@ -1224,6 +1224,7 @@
     "section": {
       "albums": "Albums",
       "empty": "Geen albums op de server.",
+      "favorites": "Favorieten",
       "error": "Immich is niet bereikbaar.",
       "loading": "Albums laden…",
       "refresh": "Albums vernieuwen",
@@ -1484,6 +1485,10 @@
       "imagesCount_one": "1 afbeelding",
       "imagesCount_other": "{{count}} afbeeldingen",
       "immichPlaceholder": "Opgeslagen in Immich — niet gedownload",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "Afgewezen",
       "tooltipVirtualCopy": "Virtuele kopie"
     },

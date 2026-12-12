@@ -1326,6 +1326,7 @@
     "section": {
       "albums": "Alba",
       "empty": "Na serveru nejsou žádná alba.",
+      "favorites": "Oblíbené",
       "error": "Immich není dostupný.",
       "loading": "Načítání alb…",
       "refresh": "Obnovit alba",
@@ -1592,6 +1593,10 @@
       "imagesCount_many": "{{count}} snímku",
       "imagesCount_other": "{{count}} snímků",
       "immichPlaceholder": "Uloženo v Immichi — nestaženo",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "Odmítnuté",
       "tooltipVirtualCopy": "Virtuální kopie"
     },

@@ -23,6 +23,7 @@ import { notifyEmbeddedPreview } from './useImageLoader';
 import { clearLibrarySelection } from './useLibraryActions';
 import { computeSortedLibrary } from './useSortedLibrary';
 import { getImmichAlbumImages, isImmichAlbumId } from '../utils/immichApi';
+import { withExpandedImmichStacks } from '../components/immich/immichStacks';
 
 export interface AppNavigationProps {
   clearThumbnailQueue: () => void;
@@ -478,6 +479,7 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
     async (albumId: string, albumName: string, imagePaths: string[], preserveEditor = false, skipHistory = false) => {
       if (!preserveEditor && !(await confirmProjectLeave())) return;
       const { setLibrary, sortCriteria } = useLibraryStore.getState();
+      const keepExpandedStacks = useLibraryStore.getState().activeAlbumId === albumId;
       const { setUI } = useUIStore.getState();
 
       if (!skipHistory) {
@@ -506,9 +508,12 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
       });
 
       try {
-        const files: ImageFile[] = isImmichAlbumId(albumId)
+        const loadedFiles: ImageFile[] = isImmichAlbumId(albumId)
           ? await getImmichAlbumImages(albumId)
           : await invoke(Invokes.GetAlbumImages, { paths: imagePaths });
+        const files = isImmichAlbumId(albumId)
+          ? await withExpandedImmichStacks(loadedFiles, keepExpandedStacks)
+          : loadedFiles;
         if (!isCurrentAlbum()) return true;
 
         const initialRatings: Record<string, number> = {};

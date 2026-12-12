@@ -1224,6 +1224,7 @@
     "section": {
       "albums": "Album",
       "empty": "Inga album på servern.",
+      "favorites": "Favoriter",
       "error": "Det går inte att nå Immich.",
       "loading": "Läser in album…",
       "refresh": "Uppdatera album",
@@ -1484,6 +1485,10 @@
       "imagesCount_one": "1 bild",
       "imagesCount_other": "{{count}} bilder",
       "immichPlaceholder": "Lagrad i Immich – inte hämtad",
+      "immichStackExpand": "Expand Immich stack",
+      "immichStackCollapse": "Collapse Immich stack",
+      "immichFavoriteAdd": "Add Immich favorite",
+      "immichFavoriteRemove": "Remove Immich favorite",
       "rejected": "Bortvald",
       "tooltipVirtualCopy": "Virtuell kopia"
     },
