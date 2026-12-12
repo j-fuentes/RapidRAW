@@ -72,15 +72,13 @@ pub const RAW_EXTENSIONS: &[(&str, &str)] = &[
 
 pub const NON_RAW_EXTENSIONS: &[&str] = &[
     "jpg", "jpeg", "png", "gif", "bmp", "tiff", "tif", "webp", "jxl", // Standard formats
+    "heic", "heif", "hif", // HEIF
     "avif", "exr", "hdr", // High Dynamic Range / Wide Gamut
     "tga", "ico", "dds", // Graphics & Icons
     "qoi", "ff", // Simple/Specialist formats
     "pnm", "pbm", "pgm", "ppm", "pam", // Netpbm family
 ];
 
-#[cfg(any(target_os = "windows", target_os = "macos"))]
-pub const OS_DECODED_EXTENSIONS: &[&str] = &["heic", "heif", "hif"];
-#[cfg(not(any(target_os = "windows", target_os = "macos")))]
 pub const OS_DECODED_EXTENSIONS: &[&str] = &[];
 
 pub const VIDEO_EXTENSIONS: &[&str] = &[

@@ -23,6 +23,7 @@ dependencies = [
  "gphoto2",
  "gtk",
  "half",
+ "heic",
  "hex",
  "image",
  "image_hasher",
@@ -2622,6 +2623,96 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "heic"
+version = "0.2.0"
+source = "git+https://github.com/imazen/heic.git?rev=dbf35c02b349f108e06f99a7f459b7e6a5299173#dbf35c02b349f108e06f99a7f459b7e6a5299173"
+dependencies = [
+ "archmage",
+ "enough",
+ "heic-backend-d3d11va",
+ "heic-backend-mediacodec",
+ "heic-backend-mediafoundation",
+ "heic-backend-vaapi",
+ "heic-backend-videotoolbox",
+ "heic-core",
+ "magetypes",
+ "memchr",
+ "rayon",
+ "safe_unaligned_simd",
+ "ultrahdr-core",
+ "whereat",
+]
+
+[[package]]
+name = "heic-backend-d3d11va"
+version = "0.2.0"
+source = "git+https://github.com/imazen/heic.git?rev=dbf35c02b349f108e06f99a7f459b7e6a5299173#dbf35c02b349f108e06f99a7f459b7e6a5299173"
+dependencies = [
+ "enough",
+ "heic-core",
+ "windows",
+]
+
+[[package]]
+name = "heic-backend-mediacodec"
+version = "0.2.0"
+source = "git+https://github.com/imazen/heic.git?rev=dbf35c02b349f108e06f99a7f459b7e6a5299173#dbf35c02b349f108e06f99a7f459b7e6a5299173"
+dependencies = [
+ "enough",
+ "heic-core",
+ "ndk",
+ "ndk-sys",
+]
+
+[[package]]
+name = "heic-backend-mediafoundation"
+version = "0.2.0"
+source = "git+https://github.com/imazen/heic.git?rev=dbf35c02b349f108e06f99a7f459b7e6a5299173#dbf35c02b349f108e06f99a7f459b7e6a5299173"
+dependencies = [
+ "enough",
+ "heic-core",
+ "windows",
+]
+
+[[package]]
+name = "heic-backend-vaapi"
+version = "0.2.0"
+source = "git+https://github.com/imazen/heic.git?rev=dbf35c02b349f108e06f99a7f459b7e6a5299173#dbf35c02b349f108e06f99a7f459b7e6a5299173"
+dependencies = [
+ "enough",
+ "heic-core",
+ "libc",
+ "libloading 0.9.1",
+]
+
+[[package]]
+name = "heic-backend-videotoolbox"
+version = "0.2.0"
+source = "git+https://github.com/imazen/heic.git?rev=dbf35c02b349f108e06f99a7f459b7e6a5299173#dbf35c02b349f108e06f99a7f459b7e6a5299173"
+dependencies = [
+ "enough",
+ "heic-core",
+ "objc2",
+ "objc2-core-foundation",
+ "objc2-core-media",
+ "objc2-core-video",
+ "objc2-foundation",
+ "objc2-video-toolbox",
+]
+
+[[package]]
+name = "heic-core"
+version = "0.2.0"
+source = "git+https://github.com/imazen/heic.git?rev=dbf35c02b349f108e06f99a7f459b7e6a5299173#dbf35c02b349f108e06f99a7f459b7e6a5299173"
+dependencies = [
+ "archmage",
+ "enough",
+ "magetypes",
+ "safe_unaligned_simd",
+ "whereat",
+]
+
+[[package]]
 name = "hermit-abi"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4590,6 +4681,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "objc2-core-audio"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e1eebcea8b0dbff5f7c8504f3107c68fc061a3eb44932051c8cf8a68d969c3b2"
+dependencies = [
+ "dispatch2",
+ "objc2",
+ "objc2-core-audio-types",
+ "objc2-core-foundation",
+]
+
+[[package]]
+name = "objc2-core-audio-types"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5a89f2ec274a0cf4a32642b2991e8b351a404d290da87bb6a9a9d8632490bd1c"
+dependencies = [
+ "bitflags",
+ "objc2",
+]
+
+[[package]]
 name = "objc2-core-data"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4655,6 +4768,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "objc2-core-media"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "05ec576860167a15dd9fce7fbee7512beb4e31f532159d3482d1f9c6caedf31d"
+dependencies = [
+ "bitflags",
+ "block2",
+ "dispatch2",
+ "objc2",
+ "objc2-core-audio",
+ "objc2-core-audio-types",
+ "objc2-core-foundation",
+ "objc2-core-video",
+]
+
+[[package]]
 name = "objc2-core-text"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4673,10 +4802,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d425caf1df73233f29fd8a5c3e5edbc30d2d4307870f802d18f00d83dc5141a6"
 dependencies = [
  "bitflags",
+ "block2",
  "objc2",
  "objc2-core-foundation",
  "objc2-core-graphics",
  "objc2-io-surface",
+ "objc2-metal",
 ]
 
 [[package]]
@@ -4815,6 +4946,23 @@ checksum = "9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e"
 dependencies = [
  "objc2",
  "objc2-foundation",
+]
+
+[[package]]
+name = "objc2-video-toolbox"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "05bf9a3c14831a7d9641b0d81d87dd913ee238a012b2fde27db5a84b56f5df3e"
+dependencies = [
+ "bitflags",
+ "block2",
+ "objc2",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-core-media",
+ "objc2-core-video",
+ "objc2-foundation",
+ "objc2-metal",
 ]
 
 [[package]]
@@ -7813,6 +7961,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "ultrahdr-core"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1d65bd22a90785bb7360076b599ffbc201aef2c5817d2e5f37f37357829d476e"
+dependencies = [
+ "archmage",
+ "bytemuck",
+ "enough",
+ "half",
+ "linear-srgb",
+ "magetypes",
+ "thiserror 2.0.21",
+ "wide",
+ "zencodec",
+ "zenpixels",
+ "zentone",
+]
+
+[[package]]
 name = "unicase"
 version = "2.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9386,6 +9553,18 @@ dependencies = [
  "rgb",
  "whereat",
  "zenpixels",
+]
+
+[[package]]
+name = "zentone"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9c602cc9010340287fd4ffcb2cd1ae9f6a665d37db59f0b9578352788cf8b304"
+dependencies = [
+ "archmage",
+ "libm",
+ "linear-srgb",
+ "magetypes",
 ]
 
 [[package]]

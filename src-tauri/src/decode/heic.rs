@@ -404,11 +404,28 @@ fn apple_gain_map(bytes: &[u8], container: &Container) -> Option<GainMap> {
 
 pub fn decode(bytes: &[u8]) -> Result<HeifImage> {
     let container = read_container(bytes).unwrap_or_default();
-    let rgb = decode_pixels(bytes, &container)?;
+    let rgb = decode_pixels(bytes, &container).or_else(|native_error| {
+        decode_rust(bytes).map_err(|fallback_error| {
+            anyhow!("HEIC decoding failed (native: {native_error}; pure Rust: {fallback_error})")
+        })
+    })?;
     Ok(HeifImage {
         rgb,
         color: container.color(),
     })
+}
+
+fn decode_rust(bytes: &[u8]) -> Result<Rgb32FImage> {
+    let decoded = ::heic::DecoderConfig::new()
+        .decode(bytes, ::heic::PixelLayout::Rgb8)
+        .map_err(|error| anyhow!("pure-Rust HEIC decoder failed: {error}"))?;
+    let pixels = decoded
+        .data
+        .chunks_exact(3)
+        .flat_map(|rgb| rgb.iter().map(|channel| f32::from(*channel) / 255.0))
+        .collect();
+    Rgb32FImage::from_raw(decoded.width, decoded.height, pixels)
+        .ok_or_else(|| anyhow!("pure-Rust HEIC decoder returned an invalid pixel buffer"))
 }
 
 #[cfg(target_os = "windows")]

@@ -80,6 +80,16 @@ imgref = "1.12.3"
 sysinfo = "0.40"
 tauri-plugin-http = "2.10.0"
 tauri-plugin-store = "2.5.1"
+heic = { git = "https://github.com/imazen/heic.git", rev = "dbf35c02b349f108e06f99a7f459b7e6a5299173", default-features = false, features = [
+    "std",
+    "parallel",
+    "backend-rust",
+    "backend-videotoolbox",
+    "backend-mediafoundation",
+    "backend-d3d11va",
+    "backend-vaapi",
+    "backend-mediacodec",
+] }
 zstd = "0.14"
 
 [target.'cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))'.dependencies]
