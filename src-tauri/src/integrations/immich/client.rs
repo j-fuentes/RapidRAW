@@ -4,6 +4,7 @@ use reqwest::{Body, Client, Method, RequestBuilder, Response, StatusCode};
 use serde::de::{DeserializeOwned, Deserializer, Error as _};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -103,6 +104,30 @@ pub struct Stack {
     pub assets: Vec<Asset>,
 }
 
+#[derive(Deserialize)]
+struct StackRef {
+    id: String,
+}
+
+#[derive(Deserialize)]
+struct AssetStack {
+    #[serde(default)]
+    stack: Option<StackRef>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TimelineBucketRef {
+    time_bucket: String,
+}
+
+#[derive(Deserialize)]
+struct TimelineBucket {
+    id: Vec<String>,
+    #[serde(default)]
+    stack: Vec<Option<Vec<Value>>>,
+}
+
 #[derive(Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct MetadataEntry {
@@ -145,6 +170,18 @@ fn asset_id<'de, D: Deserializer<'de>>(deserializer: D) -> Result<String, D::Err
 
 const PAGE_SIZE: u32 = 1000;
 const PARALLEL_PAGES: u32 = 4;
+const PARALLEL_REQUESTS: usize = 16;
+
+async fn bounded<T, F>(requests: Vec<F>, limit: usize) -> Result<Vec<T>, String>
+where
+    F: std::future::Future<Output = Result<T, String>>,
+{
+    use futures::{StreamExt, TryStreamExt};
+    futures::stream::iter(requests)
+        .buffer_unordered(limit)
+        .try_collect()
+        .await
+}
 const READ_TIMEOUT: Duration = Duration::from_secs(30);
 const UPLOAD_CHUNK: usize = 64 * 1024;
 const ANSWER_WAIT: Duration = Duration::from_secs(180);
@@ -299,9 +336,107 @@ impl ImmichClient {
         Ok((result.assets.items, result.assets.next_page.is_some()))
     }
 
-    pub async fn stacks(&self) -> Result<Vec<Stack>, String> {
-        self.json(self.request(Method::GET, "/stacks"), "stacks")
-            .await
+    pub async fn stack(&self, stack_id: &str) -> Result<Stack, String> {
+        self.json(
+            self.request(Method::GET, &format!("/stacks/{stack_id}")),
+            "stack",
+        )
+        .await
+    }
+
+    pub async fn stacks_by_id<I>(&self, stack_ids: I) -> Result<Vec<Stack>, String>
+    where
+        I: IntoIterator<Item = String>,
+    {
+        let stack_ids: Vec<String> = stack_ids.into_iter().collect();
+        bounded(
+            stack_ids.iter().map(|id| self.stack(id)).collect(),
+            PARALLEL_REQUESTS,
+        )
+        .await
+    }
+
+    pub async fn stack_id_of(&self, asset_id: &str) -> Result<Option<String>, String> {
+        let asset: AssetStack = self
+            .json(
+                self.request(Method::GET, &format!("/assets/{asset_id}")),
+                "asset",
+            )
+            .await?;
+        Ok(asset.stack.map(|stack| stack.id))
+    }
+
+    pub async fn stack_ids_of(&self, asset_ids: &[String]) -> Result<Vec<String>, String> {
+        let found = bounded(
+            asset_ids.iter().map(|id| self.stack_id_of(id)).collect(),
+            PARALLEL_REQUESTS,
+        )
+        .await?;
+        let mut ids: Vec<String> = found.into_iter().flatten().collect();
+        ids.sort();
+        ids.dedup();
+        Ok(ids)
+    }
+
+    pub async fn stack_of(&self, asset_id: &str) -> Result<Option<Stack>, String> {
+        match self.stack_id_of(asset_id).await? {
+            Some(id) => self.stack(&id).await.map(Some),
+            None => Ok(None),
+        }
+    }
+
+    pub async fn timeline_stacks(
+        &self,
+        album_id: Option<&str>,
+        from: Option<&str>,
+        until: Option<&str>,
+    ) -> Result<HashMap<String, Option<String>>, String> {
+        let album = album_id
+            .map(|id| format!("&albumId={id}"))
+            .unwrap_or_default();
+        let buckets: Vec<TimelineBucketRef> = self
+            .json(
+                self.request(
+                    Method::GET,
+                    &format!("/timeline/buckets?withStacked=true{album}"),
+                ),
+                "timeline",
+            )
+            .await?;
+        let months: Vec<String> = buckets
+            .into_iter()
+            .map(|bucket| bucket.time_bucket)
+            .filter(|bucket| {
+                let month = bucket.get(..7).unwrap_or(bucket);
+                from.is_none_or(|from| month >= from) && until.is_none_or(|until| month <= until)
+            })
+            .collect();
+        let mut stacks = HashMap::new();
+        for chunk in months.chunks(PARALLEL_PAGES as usize) {
+            let buckets = futures::future::try_join_all(chunk.iter().map(|bucket| {
+                self.json::<TimelineBucket>(
+                    self.request(
+                        Method::GET,
+                        &format!("/timeline/bucket?withStacked=true&timeBucket={bucket}{album}"),
+                    ),
+                    "timeline",
+                )
+            }))
+            .await?;
+            for bucket in buckets {
+                for (index, asset_id) in bucket.id.into_iter().enumerate() {
+                    let stack_id = bucket
+                        .stack
+                        .get(index)
+                        .and_then(|stack| stack.as_ref())
+                        .and_then(|stack| stack.first())
+                        .and_then(Value::as_str)
+                        .map(str::to_string);
+                    stacks.insert(asset_id, stack_id);
+                }
+            }
+        }
+        Ok(stacks)
     }
 
     pub async fn timeline_months(&self) -> Result<Vec<TimelineMonth>, String> {

@@ -139,6 +139,61 @@ fn is_raw(asset: &Asset) -> bool {
     crate::decode::formats::is_raw_file(&asset.original_file_name)
 }
 
+fn month(day: Option<&str>) -> Option<&str> {
+    day.map(str::trim).and_then(|day| day.get(..7))
+}
+
+async fn stacks_for(
+    client: &ImmichClient,
+    filter: &Filter,
+    assets: &[Asset],
+) -> Result<Vec<Stack>, String> {
+    let timeline = client
+        .timeline_stacks(
+            filter.album_id.as_deref(),
+            month(filter.taken_from.as_deref()),
+            month(filter.taken_until.as_deref()),
+        )
+        .await
+        .unwrap_or_else(|error| {
+            log::warn!("Immich timeline unavailable, looking up stacks per asset: {error}");
+            HashMap::new()
+        });
+
+    let mut stack_ids: Vec<String> = assets
+        .iter()
+        .filter_map(|asset| timeline.get(&asset.id).cloned().flatten())
+        .collect();
+    stack_ids.sort();
+    stack_ids.dedup();
+    let mut stacks = client.stacks_by_id(stack_ids.iter().cloned()).await?;
+
+    let known: HashSet<String> = timeline
+        .keys()
+        .cloned()
+        .chain(
+            stacks
+                .iter()
+                .flat_map(|stack| stack.assets.iter().map(|asset| asset.id.clone())),
+        )
+        .collect();
+    let unknown: Vec<String> = assets
+        .iter()
+        .filter(|asset| !known.contains(&asset.id))
+        .map(|asset| asset.id.clone())
+        .collect();
+    if !unknown.is_empty() {
+        let more = client
+            .stack_ids_of(&unknown)
+            .await?
+            .into_iter()
+            .filter(|id| !stack_ids.contains(id))
+            .collect::<Vec<_>>();
+        stacks.extend(client.stacks_by_id(more).await?);
+    }
+    Ok(stacks)
+}
+
 pub async fn listing(
     client: &ImmichClient,
     filter: &Filter,
@@ -152,7 +207,7 @@ pub async fn listing(
         .into_iter()
         .filter(|asset| is_listed(asset) && !registry::is_trashing(&asset.id))
         .collect();
-    let stacks = StackIndex::new(client.stacks().await?);
+    let stacks = StackIndex::new(stacks_for(client, filter, &assets).await?);
     let assets = if filter.not_in_album {
         without_sorted_stacks(assets, &stacks)
     } else {
