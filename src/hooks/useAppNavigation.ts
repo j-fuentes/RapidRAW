@@ -24,6 +24,7 @@ import { clearLibrarySelection } from './useLibraryActions';
 import { computeSortedLibrary } from './useSortedLibrary';
 import { getImmichAlbumImages, isImmichAlbumId } from '../utils/immichApi';
 import { withExpandedImmichStacks } from '../components/immich/immichStacks';
+import { usesAndroidBackend } from '../remote/backend';
 
 export interface AppNavigationProps {
   clearThumbnailQueue: () => void;
@@ -572,7 +573,7 @@ export function useAppNavigation({ clearThumbnailQueue, refs }: AppNavigationPro
   );
 
   const handleOpenFolder = useCallback(async () => {
-    const isAndroid = useSettingsStore.getState().osPlatform === 'android';
+    const isAndroid = usesAndroidBackend(useSettingsStore.getState().osPlatform);
 
     try {
       let selectedPath = '';

@@ -22,6 +22,7 @@ macro_rules! cli_eprintln {
 mod adjustments;
 mod ai;
 mod app;
+mod backend_config;
 mod decode;
 mod effects;
 mod export;
@@ -33,6 +34,7 @@ mod metadata;
 mod platform;
 mod render;
 mod retouch;
+mod shared_import;
 mod video;
 
 use std::collections::HashMap;
@@ -657,6 +659,10 @@ pub fn run() {
             render::commands::generate_uncropped_preview,
             app::logging::get_log_file_path,
             app::logging::frontend_log,
+            backend_config::get_backend_config,
+            backend_config::set_backend_config,
+            shared_import::take_shared_imports,
+            shared_import::upload_shared_to_server,
             merge::save_collage,
             merge::start_merge,
             merge::update_merge_preview,

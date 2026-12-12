@@ -13,6 +13,7 @@ import { FilterCriteria, RawStatus, EditedStatus, FlagStatus, type FolderNode } 
 import { Invokes } from '../types/invokes';
 import { LibraryViewMode, Theme, ThumbnailSize, ThumbnailAspectRatio } from '../types/settings';
 import { useTranslation } from 'react-i18next';
+import { usesAndroidBackend } from '../remote/backend';
 
 interface UseAppInitializationProps {
   preloadedDataRef: React.RefObject<any>;
@@ -251,7 +252,7 @@ export const useAppInitialization = ({
             ? [settings.lastRootPath]
             : [];
 
-        if (!isAndroid && rootFolders.length > 0) {
+        if (!usesAndroidBackend(osPlatform) && rootFolders.length > 0) {
           const currentPath = settings.lastFolderState?.currentFolderPath || rootFolders[0];
           const isAlbum = currentPath.startsWith('Album: ');
           const command =

@@ -67,6 +67,7 @@ import { useCloudUsage } from '../../hooks/useCloudUsage';
 import { open } from '@tauri-apps/plugin-shell';
 import { open as openDialog } from '@tauri-apps/plugin-dialog';
 import ImmichSettings from '../immich/ImmichSettings';
+import RemoteBackendSettings from './settings/RemoteBackendSettings';
 import DataManagementSettings from './settings/DataManagementSettings';
 import DefaultAdjustmentsSettings from './settings/DefaultAdjustmentsSettings';
 import EditInAppsSettings from './settings/EditInAppsSettings';
@@ -1611,6 +1612,7 @@ export default function SettingsPanel({
                     </div>
                   </SettingsSection>
 
+                  <RemoteBackendSettings />
                   <ImmichSettings />
 
                   <SettingsSection title={t('settings.tagging.title')}>

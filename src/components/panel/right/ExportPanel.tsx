@@ -60,6 +60,7 @@ import ImmichExportOptions, { useImmichExportAvailable, useImmichExportChoice } 
 import { prepareImmichExport } from '../../../utils/immichApi';
 import { formatBytes } from '../../../utils/formatBytes';
 import { watermarkExportSettings } from '../../../utils/watermark';
+import { usesAndroidBackend } from '../../../remote/backend';
 
 interface ExportPanelProps {
   exportState: ExportState;
@@ -283,7 +284,7 @@ export default function ExportPanel({
       : !appSettings?.hdrDisplay
         ? t('export.file.hdrPreviewOff')
         : null;
-  const isAndroid = osPlatform === 'android';
+  const isAndroid = usesAndroidBackend(osPlatform);
   const canExportToImmich = useImmichExportAvailable();
   const usableDestination = (type: string) => (type === 'immich' && !canExportToImmich ? 'customFolder' : type);
   const destination = usableDestination(destinationType);
