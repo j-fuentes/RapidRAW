@@ -99,6 +99,7 @@ import { Status } from './types/export';
 import { useEditorActions } from './hooks/useEditorActions';
 import { useLibraryActions } from './hooks/useLibraryActions';
 import { useProductivityActions } from './hooks/useProductivityActions';
+import { useSharedImports } from './hooks/useSharedImports';
 
 import { useAppInitialization } from './hooks/useAppInitialization';
 import { useAndroidBackHandler } from './hooks/useAndroidBackHandler';
@@ -500,6 +501,8 @@ function App() {
     handleCreateAlbumItem,
     handleRenameAlbumItem,
   } = useLibraryActions(handleImageSelect);
+
+  useSharedImports({ handleImageSelect, handleSelectSubfolder, refreshAllFolderTrees });
 
   useEffect(() => {
     const { setImageSelectHandler } = useUIStore.getState();
